@@ -63,7 +63,17 @@ jobs:
           - **Modding API Runtime Integrations**: Custom toggles for `dinput8.dll`, `UltimateStormAPI.dll`, frame rate limit adjustments, bypass verification routines, and custom roster loaders.
           - **Compile Only Feature**: Compile your mods and generate `.cpk` files without launching the game.
           - **Winlator Paths Presets**: Instant path selection optimized for Android emulators (Winlator).
-          - **🔌 Native Winlator Compatibility**: Now targeting **.NET Framework 4.8** with all resource files cleanly separated. This allows it to run natively out-of-the-box inside Winlator/Wine via the pre-installed **Wine Mono** runtime. No more Access Denied (`0x80070005`) or CoreCLR loading issues!
+          - **🔌 Native Winlator Compatibility**: Now targeting **.NET Framework 4.8** with all resource files cleanly separated. This allows it to run natively out-of-the-box inside Winlator/Wine via the **Wine Mono** runtime. No more Access Denied (`0x80070005`) or CoreCLR loading issues!
+          
+          #### ⚙️ Winlator Runtime Requirement:
+          To run this manager (and other .NET 4.8 tools) smoothly in Winlator, you should install the **Wine Mono** runtime:
+          - **Download**: [Wine Mono 11.2.0 MSI](https://github.com/wine-mono/wine-mono/releases/tag/wine-mono-11.2.0)
+          - **File**: Download the `wine-mono-11.2.0-x86.msi` file.
+          - **How to Install**:
+            1. Put the downloaded `.msi` file inside your Winlator container's shared folder (e.g. `Downloads` or `Drive D`).
+            2. Open Winlator's **Start Menu** -> **Run...** (or open a command prompt inside Winlator).
+            3. Type `msiexec /i D:\wine-mono-11.2.0-x86.msi` (adjust the path to match where you saved the file) and press Enter.
+            4. Follow the installer wizard prompts to complete the installation.
           
           #### 📦 How to Use on Android (Winlator) / PC:
           1. Download the `NscModManagerLite-v1.0.0.zip` file below.
