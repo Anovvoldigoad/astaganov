@@ -19,29 +19,20 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v2
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
 
-    - name: Setup NuGet
-      uses: NuGet/setup-nuget@v2
-
-    - name: Restore NuGet Packages
-      run: nuget restore src/csharp_project/NscModManagerLite.sln
-      continue-on-error: true
-
-    - name: Build Solution (Release x86)
+    - name: Publish (Self-Contained win-x86)
       run: |
-        msbuild src/csharp_project/NscModManagerLite.sln /p:Configuration=Release /p:Platform=x86
+        dotnet publish src/csharp_project/NscModManagerLite/NscModManagerLite.csproj -c Release -r win-x86 --self-contained true -p:PublishSingleFile=true -p:PublishReadyToRun=true -o ./publish
 
     - name: Package Executable
       shell: pwsh
       run: |
-        New-Item -ItemType Directory -Force -Path .\publish
-        # Copy built C# executable and resources
-        Copy-Item -Path src\csharp_project\NscModManagerLite\bin\Release\* -Destination .\publish -Recurse -Force
         # Remove debug symbol files to keep zip clean and lightweight
         Remove-Item -Path .\publish\*.pdb -ErrorAction SilentlyContinue
-        Remove-Item -Path .\publish\*.xml -ErrorAction SilentlyContinue
         # Compress to ZIP
         Compress-Archive -Path .\publish\* -DestinationPath .\NscModManagerLite-v1.0.0.zip
 
@@ -72,6 +63,7 @@ jobs:
           - **Modding API Runtime Integrations**: Custom toggles for `dinput8.dll`, `UltimateStormAPI.dll`, frame rate limit adjustments, bypass verification routines, and custom roster loaders.
           - **Compile Only Feature**: Compile your mods and generate `.cpk` files without launching the game.
           - **Winlator Paths Presets**: Instant path selection optimized for Android emulators (Winlator).
+          - **🚀 Portability Upgrade**: Now compiled on modern **.NET 8.0** as a **Self-Contained Single-File Application** (win-x86). You do **not** need to install any .NET framework, Mono, or other runtimes inside Winlator! Just extract and run.
           
           #### 📦 How to Use on Android (Winlator) / PC:
           1. Download the `NscModManagerLite-v1.0.0.zip` file below.
