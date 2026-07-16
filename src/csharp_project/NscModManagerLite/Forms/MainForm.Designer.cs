@@ -19,7 +19,7 @@ namespace NscModManagerLite.Forms
         {
             this.tabGames = new System.Windows.Forms.TabControl();
             this.tabStorm4 = new System.Windows.Forms.TabPage();
-            this.tabStormConnections = new System.Windows.Forms.TabPage();
+            this.tabStormStormConnections = new System.Windows.Forms.TabPage();
             this.lstMods = new System.Windows.Forms.ListView();
             this.colName = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.colVersion = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
