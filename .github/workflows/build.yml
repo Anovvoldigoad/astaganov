@@ -1,0 +1,110 @@
+name: Build and Release NscModManagerLite
+
+on:
+  push:
+    branches: [ "main", "master", "dev" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+
+permissions:
+  contents: write # Required to upload releases
+
+jobs:
+  build-csharp:
+    name: Build C# Windows Executable
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+
+    - name: Setup NuGet
+      uses: NuGet/setup-nuget@v2
+
+    - name: Restore NuGet Packages
+      run: nuget restore src/csharp_project/NscModManagerLite.sln
+      continue-on-error: true
+
+    - name: Build Solution (Release x86)
+      run: |
+        msbuild src/csharp_project/NscModManagerLite.sln /p:Configuration=Release /p:Platform=x86
+
+    - name: Package Executable
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path .\publish
+        # Copy built C# executable and resources
+        Copy-Item -Path src\csharp_project\NscModManagerLite\bin\Release\* -Destination .\publish -Recurse -Force
+        # Remove debug symbol files to keep zip clean and lightweight
+        Remove-Item -Path .\publish\*.pdb -ErrorAction SilentlyContinue
+        Remove-Item -Path .\publish\*.xml -ErrorAction SilentlyContinue
+        # Compress to ZIP
+        Compress-Archive -Path .\publish\* -DestinationPath .\NscModManagerLite-v1.0.0.zip
+
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: NscModManagerLite-Windows-x86
+        path: NscModManagerLite-v1.0.0.zip
+
+    - name: Create GitHub Release
+      id: create_release
+      uses: softprops/action-gh-release@v2
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      with:
+        tag_name: v1.0.0
+        name: NscModManagerLite v1.0.0 (Release Build)
+        draft: false
+        prerelease: false
+        files: NscModManagerLite-v1.0.0.zip
+        body: |
+          ### 🎮 Naruto Storm Mod Manager Lite (v1.0.0)
+          
+          This is an automated build compiled directly on GitHub Actions.
+          
+          #### Key Features Included:
+          - **Dual-Game Support**: Manage mods for Naruto Shippuden: Ultimate Ninja Storm 4 and Naruto x Boruto Ultimate Ninja Storm Connections.
+          - **Interactive Roster Editor**: Choose which character slots to enable/disable.
+          - **Modding API Runtime Integrations**: Custom toggles for `dinput8.dll`, `UltimateStormAPI.dll`, frame rate limit adjustments, bypass verification routines, and custom roster loaders.
+          - **Compile Only Feature**: Compile your mods and generate `.cpk` files without launching the game.
+          - **Winlator Paths Presets**: Instant path selection optimized for Android emulators (Winlator).
+          
+          #### 📦 How to Use on Android (Winlator) / PC:
+          1. Download the `NscModManagerLite-v1.0.0.zip` file below.
+          2. Extract it to your desired folder.
+          3. Launch `NscModManagerLite.exe` and configure your directories.
+          4. Enjoy modding!
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      continue-on-error: true
+
+  build-react:
+    name: Build React Web App
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: 'npm'
+
+    - name: Install Dependencies
+      run: npm ci
+
+    - name: Build Web App
+      run: npm run build
+
+    - name: Upload Web Dist Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: react-web-dist
+        path: dist/
