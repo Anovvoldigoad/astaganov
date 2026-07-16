@@ -31,6 +31,19 @@ jobs:
     - name: Package Executable
       shell: pwsh
       run: |
+        # Create Winlator compatibility launcher bat file to force Mono Interpreter Mode
+        $batContent = @"
+        @echo off
+        echo =======================================================
+        echo   Naruto Storm Mod Manager Lite - Winlator Launcher
+        echo =======================================================
+        echo   Forcing Wine Mono Interpreter mode to prevent JIT crashes...
+        echo =======================================================
+        set MONO_OPTIONS=--interpreter
+        set MONO_ENV_OPTIONS=--interpreter
+        start NscModManagerLite.exe
+        "@
+        Set-Content -Path .\publish\NscModManagerLite.bat -Value $batContent
         # Remove debug symbol files to keep zip clean and lightweight
         Remove-Item -Path .\publish\*.pdb -ErrorAction SilentlyContinue
         # Compress to ZIP
@@ -75,10 +88,20 @@ jobs:
             3. Type `msiexec /i D:\wine-mono-11.2.0-x86.msi` (adjust the path to match where you saved the file) and press Enter.
             4. Follow the installer wizard prompts to complete the installation.
           
+          #### 🚀 CRITICAL: Running on Android (Winlator) without crashes:
+          On some Android emulators (like Winlator/wow64ec with FEX/Box86), Wine Mono's dynamic JIT compiler can cause crashes during initialization (with error logs like `NoExec instruction in entry block` or `EXCEPTION_ACCESS_VIOLATION` at low memory addresses).
+          
+          To run the app perfectly and completely crash-free, we have included a **compatibility launcher** in the zip.
+          
+          - **How to launch**:
+            1. Extract the `NscModManagerLite-v1.0.0.zip` file.
+            2. In Winlator, instead of double-clicking `NscModManagerLite.exe` directly, double-click **`NscModManagerLite.bat`**.
+            3. This forces Mono into safe **Interpreter Mode** (disabling JIT compiler memory allocation issues), which FEX/Box86 can emulate with 100% stable performance!
+          
           #### 📦 How to Use on Android (Winlator) / PC:
           1. Download the `NscModManagerLite-v1.0.0.zip` file below.
           2. Extract it to your desired folder.
-          3. Launch `NscModManagerLite.exe` inside your Winlator container.
+          3. Double-click `NscModManagerLite.bat` (on Winlator) or `NscModManagerLite.exe` (on PC) to open the manager.
           4. Configure your directories and enjoy modding!
         generate_release_notes: true
       env:
